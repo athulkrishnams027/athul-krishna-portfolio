@@ -128,6 +128,8 @@ export const skillCategories = [
   }
 ];
 
+export const skills = skillCategories;
+
 export const experiences = [
   {
     id: "keltron",
@@ -785,3 +787,156 @@ public class PetShopController {
     }
 }`
 };
+
+export const homeCodeTabs = [
+  {
+    id: "java",
+    label: "Java 17",
+    filename: "AnimalService.java",
+    badge: "Core Backend",
+    code: `package com.athul.animalhusbandry.service;
+
+import com.athul.animalhusbandry.model.AnimalRecord;
+import com.athul.animalhusbandry.repository.AnimalRepository;
+import com.athul.animalhusbandry.exception.ResourceNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Transactional(readOnly = true)
+public class AnimalService {
+
+    private final AnimalRepository animalRepository;
+
+    public AnimalService(AnimalRepository animalRepository) {
+        this.animalRepository = animalRepository;
+    }
+
+    @Transactional
+    public AnimalRecord registerAnimal(AnimalRecord record) {
+        record.setRegistrationTimestamp(LocalDateTime.now());
+        record.setVaccinationStatus("SCHEDULED");
+        return animalRepository.save(record);
+    }
+
+    public List<AnimalRecord> findPendingHealthChecks() {
+        return animalRepository.findAll().stream()
+            .filter(a -> "PENDING".equalsIgnoreCase(a.getHealthCheckStatus()))
+            .sorted((a, b) -> a.getRegistrationTimestamp().compareTo(b.getRegistrationTimestamp()))
+            .toList();
+    }
+}`
+  },
+  {
+    id: "spring",
+    label: "Spring Boot",
+    filename: "SecurityConfig.java",
+    badge: "Security & Auth",
+    code: `package com.athul.platform.config;
+
+import com.athul.platform.security.JwtAuthenticationFilter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+@Configuration
+public class SecurityConfig {
+
+    private final JwtAuthenticationFilter jwtAuthFilter;
+
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter) {
+        this.jwtAuthFilter = jwtAuthFilter;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/v1/auth/**", "/actuator/health").permitAll()
+                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                .anyRequest().authenticated()
+            )
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+            .build();
+    }
+}`
+  },
+  {
+    id: "sql",
+    label: "SQL / PostgreSQL",
+    filename: "schema_analytics.sql",
+    badge: "Database",
+    code: `-- Animal Husbandry & Analytical Lab Relational Schema
+CREATE TABLE IF NOT EXISTS sample_batches (
+    batch_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    facility_id BIGINT NOT NULL REFERENCES facilities(id) ON DELETE CASCADE,
+    batch_code VARCHAR(32) UNIQUE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'RECEIVED',
+    sample_count INTEGER NOT NULL CHECK (sample_count > 0),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_sample_batches_facility_status 
+    ON sample_batches (facility_id, status);
+
+-- Analytical aggregation with window functions
+SELECT 
+    f.name AS facility_name,
+    COUNT(sb.batch_id) AS total_batches,
+    COUNT(CASE WHEN sb.status = 'COMPLETED' THEN 1 END) AS completed_batches,
+    ROUND(AVG(sb.sample_count), 2) AS avg_samples_per_batch
+FROM facilities f
+LEFT JOIN sample_batches sb ON f.id = sb.facility_id
+GROUP BY f.id, f.name
+ORDER BY total_batches DESC;`
+  },
+  {
+    id: "react",
+    label: "React",
+    filename: "SystemMetrics.jsx",
+    badge: "Full Stack UI",
+    code: `import React, { useState, useEffect } from 'react';
+import { Activity, Database, ShieldCheck } from 'lucide-react';
+
+export default function SystemMetrics({ serviceId }) {
+  const [metrics, setMetrics] = useState({ latency: 42, uptime: '99.98%', status: 'HEALTHY' });
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchHealth = async () => {
+      try {
+        const res = await fetch(\`/api/v1/metrics/\${serviceId}\`);
+        if (res.ok && mounted) {
+          const data = await res.json();
+          setMetrics(data);
+        }
+      } catch (err) {
+        console.error("Metric polling paused:", err);
+      }
+    };
+    fetchHealth();
+    return () => { mounted = false; };
+  }, [serviceId]);
+
+  return (
+    <div className="metrics-card">
+      <div className="status-indicator online">
+        <ShieldCheck size={16} /> <span>{metrics.status}</span>
+      </div>
+      <div className="metric-row">
+        <span>Latency: <strong>{metrics.latency} ms</strong></span>
+        <span>Uptime: <strong>{metrics.uptime}</strong></span>
+      </div>
+    </div>
+  );
+}`
+  }
+];

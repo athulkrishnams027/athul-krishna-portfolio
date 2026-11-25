@@ -11,7 +11,13 @@ import {
   Github,
   Send,
   Sun,
-  Moon
+  Moon,
+  Search,
+  BookOpen,
+  Code2,
+  Cpu,
+  Layers,
+  FileText
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { personalInfo } from '../data/portfolioData';
@@ -23,16 +29,31 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
+  // Desktop primary navigation links
+  const primaryNavLinks = [
+    { name: 'Projects', path: '/projects' },
     { name: 'Skills', path: '/skills' },
     { name: 'Experience', path: '/experience' },
-    { name: 'Projects', path: '/projects' },
     { name: 'Architecture', path: '/architecture' },
-    { name: 'CODE BRO', path: '/code-bro', isCodeBro: true },
-    { name: 'Contact', path: '/contact' },
-    { name: 'GitHub', path: '/github' }
+    { name: 'Knowledge', path: '/knowledge' },
+    { name: 'Playground', path: '/playground' },
+    { name: 'CODE BRO', path: '/code-bro', isCodeBro: true }
+  ];
+
+  // Mobile navigation comprehensive list
+  const mobileNavLinks = [
+    { name: 'Home', path: '/', icon: Terminal },
+    { name: 'About Athul', path: '/about', icon: FileText },
+    { name: 'Projects & Systems', path: '/projects', icon: Layers },
+    { name: 'Skills & Tools', path: '/skills', icon: Cpu },
+    { name: 'Experience Timeline', path: '/experience', icon: Briefcase },
+    { name: 'Architecture Lab', path: '/architecture', icon: Cpu },
+    { name: 'Technical Knowledge', path: '/knowledge', icon: BookOpen },
+    { name: 'Java Playground', path: '/playground', icon: Code2 },
+    { name: 'CODE BRO Freelance', path: '/code-bro', isCodeBro: true, icon: Sparkles },
+    { name: 'Online Resume', path: '/resume', icon: FileDown },
+    { name: 'Contact & Hire', path: '/contact', icon: Send },
+    { name: 'GitHub Activity', path: '/github', icon: Github }
   ];
 
   useEffect(() => {
@@ -82,8 +103,22 @@ export default function Navbar() {
   const toggleMenu = () => setIsOpen((prev) => !prev);
   const closeMenu = () => setIsOpen(false);
 
+  const openCommandPalette = () => {
+    closeMenu();
+    window.dispatchEvent(new CustomEvent('open-command-palette'));
+  };
+
+  const openTerminal = () => {
+    closeMenu();
+    window.dispatchEvent(new CustomEvent('open-dev-terminal'));
+  };
+
+  const openAssistant = () => {
+    closeMenu();
+    window.dispatchEvent(new CustomEvent('open-ai-assistant'));
+  };
+
   // Render Mobile Menu Portal to document.body so it is never trapped
-  // in Navbar's containing block (created by backdrop-filter and fixed height)
   const mobileMenuPortal = typeof document !== 'undefined' && isOpen
     ? createPortal(
         <div
@@ -128,46 +163,68 @@ export default function Navbar() {
             </div>
           </div>
 
+          {/* Quick Tools Bar in Mobile Menu */}
+          <div className="mobile-tools-bar">
+            <button onClick={openCommandPalette} className="mobile-tool-btn">
+              <Search size={15} />
+              <span>Command Palette</span>
+              <kbd>⌘K</kbd>
+            </button>
+            <button onClick={openTerminal} className="mobile-tool-btn">
+              <Terminal size={15} />
+              <span>CLI Terminal</span>
+            </button>
+            <button onClick={openAssistant} className="mobile-tool-btn">
+              <Sparkles size={15} />
+              <span>AI Assistant</span>
+            </button>
+          </div>
+
           {/* Navigation Links Scroll Container */}
           <div className="mobile-nav-content">
             <nav className="mobile-nav-body" aria-label="Mobile Main Navigation">
               <ul className="mobile-nav-list">
-                {navLinks.map((link) => (
-                  <li key={link.name} className="mobile-nav-item">
-                    <NavLink
-                      to={link.path}
-                      end={link.path === '/'}
-                      onClick={closeMenu}
-                      className={({ isActive }) =>
-                        `mobile-nav-link ${isActive ? 'active' : ''} ${link.isCodeBro ? 'code-bro-link' : ''}`
-                      }
-                    >
-                      <span className="mobile-link-text">{link.name}</span>
-                      {link.isCodeBro && (
-                        <span className="mobile-code-bro-badge">
-                          <Sparkles size={12} />
-                          <span>Services</span>
+                {mobileNavLinks.map((link) => {
+                  const IconComp = link.icon;
+                  return (
+                    <li key={link.name} className="mobile-nav-item">
+                      <NavLink
+                        to={link.path}
+                        end={link.path === '/'}
+                        onClick={closeMenu}
+                        className={({ isActive }) =>
+                          `mobile-nav-link ${isActive ? 'active' : ''} ${link.isCodeBro ? 'code-bro-link' : ''}`
+                        }
+                      >
+                        <span className="mobile-link-icon-wrap">
+                          <IconComp size={16} />
                         </span>
-                      )}
-                      <span className="mobile-link-indicator" aria-hidden="true" />
-                    </NavLink>
-                  </li>
-                ))}
+                        <span className="mobile-link-text">{link.name}</span>
+                        {link.isCodeBro && (
+                          <span className="mobile-code-bro-badge">
+                            <Sparkles size={12} />
+                            <span>Services</span>
+                          </span>
+                        )}
+                        <span className="mobile-link-indicator" aria-hidden="true" />
+                      </NavLink>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
 
             {/* Mobile Actions: Resume & Socials */}
             <div className="mobile-nav-footer">
-              <a
-                href={personalInfo.resumePath}
-                download="Athul_Krishna_Resume.pdf"
+              <Link
+                to="/resume"
                 className="btn btn-primary mobile-resume-btn"
                 onClick={closeMenu}
-                title="Download Athul Krishna's Resume"
+                title="View Athul Krishna's Resume"
               >
                 <FileDown size={18} />
-                <span>Download Resume (PDF)</span>
-              </a>
+                <span>View &amp; Print Resume (PDF)</span>
+              </Link>
 
               <div className="mobile-footer-meta">
                 <span className="mobile-meta-location">{personalInfo.role} • {personalInfo.location}</span>
@@ -182,7 +239,7 @@ export default function Navbar() {
                     <Github size={18} />
                   </a>
                   <a
-                    href={personalInfo.linkedIn}
+                    href={personalInfo.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mobile-social-icon"
@@ -225,11 +282,10 @@ export default function Navbar() {
           {/* Desktop Navigation (Centered) */}
           <nav className="desktop-nav" aria-label="Main Navigation">
             <ul className="nav-list">
-              {navLinks.map((link) => (
+              {primaryNavLinks.map((link) => (
                 <li key={link.name}>
                   <NavLink
                     to={link.path}
-                    end={link.path === '/'}
                     className={({ isActive }) =>
                       `nav-link ${isActive ? 'active' : ''} ${link.isCodeBro ? 'code-bro-link' : ''}`
                     }
@@ -242,8 +298,31 @@ export default function Navbar() {
             </ul>
           </nav>
 
-          {/* Desktop Actions (Right: Theme Toggle & Resume Button) */}
+          {/* Desktop Actions (Right: Command Palette, Terminal, Theme Toggle & Resume Button) */}
           <div className="desktop-actions">
+            {/* Quick Command Palette Button */}
+            <button
+              onClick={openCommandPalette}
+              className="nav-cmd-btn"
+              title="Quick Search & Command Palette (Ctrl+K / Cmd+K)"
+              aria-label="Search and command palette"
+            >
+              <Search size={14} className="nav-cmd-search-icon" />
+              <span className="nav-cmd-label">Search</span>
+              <kbd className="nav-cmd-kbd">⌘K</kbd>
+            </button>
+
+            {/* Developer Terminal Toggle */}
+            <button
+              onClick={openTerminal}
+              className="theme-toggle-btn nav-terminal-icon-btn"
+              title="Open Developer Terminal"
+              aria-label="Open Developer Terminal"
+            >
+              <Terminal size={16} />
+            </button>
+
+            {/* Theme Toggle */}
             <button
               className="theme-toggle-btn"
               onClick={toggleTheme}
@@ -257,19 +336,28 @@ export default function Navbar() {
               )}
             </button>
 
-            <a
-              href={personalInfo.resumePath}
-              download="Athul_Krishna_Resume.pdf"
+            {/* Online Resume Link */}
+            <Link
+              to="/resume"
               className="btn btn-primary btn-sm nav-resume-btn"
-              title="Download Athul Krishna's Resume"
+              title="Athul Krishna's Verified Resume"
             >
               <FileDown size={14} />
               <span className="resume-label">Resume</span>
-            </a>
+            </Link>
           </div>
 
-          {/* Mobile Right Controls: Theme Toggle + Hamburger Toggle Button */}
+          {/* Mobile Right Controls: Search, Theme Toggle + Hamburger Toggle Button */}
           <div className="mobile-header-controls">
+            <button
+              onClick={openCommandPalette}
+              className="theme-toggle-btn"
+              aria-label="Open Search Palette"
+              title="Search"
+            >
+              <Search size={18} />
+            </button>
+
             <button
               className="theme-toggle-btn mobile-header-theme-toggle"
               onClick={toggleTheme}

@@ -16,9 +16,13 @@ import {
   CheckCircle2,
   Copy,
   Check,
-  Code2
+  Code2,
+  Terminal,
+  BookOpen,
+  Calculator,
+  Compass
 } from 'lucide-react';
-import { personalInfo, projects, experiences, skillCategories, codeSample } from '../data/portfolioData';
+import { personalInfo, projects, experiences, skillCategories, homeCodeTabs } from '../data/portfolioData';
 import ProjectCard from '../components/ProjectCard';
 import SEOHead from '../components/SEOHead';
 import './HomePage.css';
@@ -26,6 +30,7 @@ import './HomePage.css';
 export default function HomePage() {
   const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
   const [roleFade, setRoleFade] = useState(true);
+  const [activeCodeTabId, setActiveCodeTabId] = useState('java');
   const [copiedCode, setCopiedCode] = useState(false);
 
   // Animated role cycling
@@ -40,35 +45,13 @@ export default function HomePage() {
     return () => clearInterval(roleInterval);
   }, []);
 
+  const activeCodeTab = homeCodeTabs.find(t => t.id === activeCodeTabId) || homeCodeTabs[0];
+
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(codeSample.code);
+    navigator.clipboard.writeText(activeCodeTab.code);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
   };
-
-  const codeLines = [
-    { num: 1, content: <><span className="tok-ann">@RestController</span></> },
-    { num: 2, content: <><span className="tok-ann">@RequestMapping</span>(<span className="tok-str">"/api/v1/pet-shops"</span>)</> },
-    { num: 3, content: <><span className="tok-ann">@RequiredArgsConstructor</span></> },
-    { num: 4, content: <><span className="tok-kw">public class</span> <span className="tok-type">PetShopController</span> &#123;</> },
-    { num: 5, content: <>&nbsp;</> },
-    { num: 6, content: <>    <span className="tok-kw">private final</span> <span className="tok-type">PetShopRegistrationService</span> registrationService;</> },
-    { num: 7, content: <>&nbsp;</> },
-    { num: 8, content: <>    <span className="tok-ann">@PostMapping</span>(<span className="tok-str">"/register"</span>)</> },
-    { num: 9, content: <>    <span className="tok-ann">@ResponseStatus</span>(<span className="tok-type">HttpStatus</span>.<span className="tok-const">CREATED</span>)</> },
-    { num: 10, content: <>    <span className="tok-kw">public</span> <span className="tok-type">ResponseEntity</span>&lt;<span className="tok-type">RegistrationResponse</span>&gt; <span className="tok-fn">registerPetShop</span>(</> },
-    { num: 11, content: <>            <span className="tok-ann">@Valid</span> <span className="tok-ann">@RequestBody</span> <span className="tok-type">PetShopRegistrationRequest</span> request) &#123;</> },
-    { num: 12, content: <>        <span className="tok-type">RegistrationResponse</span> response = registrationService.<span className="tok-fn">processRegistration</span>(request);</> },
-    { num: 13, content: <>        <span className="tok-kw">return</span> <span className="tok-type">ResponseEntity</span>.<span className="tok-fn">status</span>(<span className="tok-type">HttpStatus</span>.<span className="tok-const">CREATED</span>).<span className="tok-fn">body</span>(response);</> },
-    { num: 14, content: <>    &#125;</> },
-    { num: 15, content: <>&nbsp;</> },
-    { num: 16, content: <>    <span className="tok-ann">@GetMapping</span>(<span className="tok-str">"/&#123;id&#125;/status"</span>)</> },
-    { num: 17, content: <>    <span className="tok-kw">public</span> <span className="tok-type">ResponseEntity</span>&lt;<span className="tok-type">VerificationStatusDto</span>&gt; <span className="tok-fn">getApplicationStatus</span>(</> },
-    { num: 18, content: <>            <span className="tok-ann">@PathVariable</span>(<span className="tok-str">"id"</span>) <span className="tok-type">Long</span> id) &#123;</> },
-    { num: 19, content: <>        <span className="tok-kw">return</span> <span className="tok-type">ResponseEntity</span>.<span className="tok-fn">ok</span>(registrationService.<span className="tok-fn">fetchStatus</span>(id));</> },
-    { num: 20, content: <>    &#125;</> },
-    { num: 21, content: <>&#125;</> }
-  ];
 
   // Featured 3 projects for the homepage
   const featuredProjects = projects.slice(0, 3);
@@ -76,8 +59,8 @@ export default function HomePage() {
   return (
     <div className="home-page">
       <SEOHead
-        title="Athul Krishna | Java Full Stack Developer"
-        description="I build scalable backend applications, modern web interfaces, and practical software solutions using Java, Spring Boot, React, and PostgreSQL."
+        title="Athul Krishna | Java Full Stack Developer & Freelancer"
+        description="I build scalable backend applications, enterprise microservices, and modern web interfaces using Java 17, Spring Boot, React, and PostgreSQL."
       />
 
       {/* 1. HERO SECTION */}
@@ -119,15 +102,10 @@ export default function HomePage() {
                 <ArrowRight size={16} />
               </Link>
 
-              <a
-                href={personalInfo.resumePath}
-                download="Athul_Krishna_Resume.pdf"
-                className="btn btn-secondary"
-                title="Download Resume PDF"
-              >
+              <Link to="/resume" className="btn btn-secondary">
                 <FileDown size={16} />
-                <span>Download Resume</span>
-              </a>
+                <span>Online Resume</span>
+              </Link>
 
               <Link to="/contact" className="btn btn-outline hero-contact-btn">
                 <Sparkles size={16} className="sparkle-icon" />
@@ -148,7 +126,7 @@ export default function HomePage() {
                 <Github size={18} />
               </a>
               <a
-                href={personalInfo.linkedIn}
+                href={personalInfo.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-icon-link"
@@ -201,42 +179,140 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Interactive Spring Boot Code Viewer */}
+        {/* 4-Tab Interactive Multi-Language Code Editor */}
         <div className="container hero-code-container">
           <div className="code-editor-card">
+            {/* Header: Window Dots, Tab Navigation, Copy Button */}
             <div className="code-editor-header">
               <div className="window-controls">
                 <span className="dot red"></span>
                 <span className="dot yellow"></span>
                 <span className="dot green"></span>
               </div>
-              <div className="code-tab-active">
-                <Code2 size={14} />
-                <span>{codeSample.filename}</span>
+
+              {/* 4 Multi-Language Tabs */}
+              <div className="code-tabs-nav" role="tablist" aria-label="Code sample tabs">
+                {homeCodeTabs.map((tab) => {
+                  const isActive = activeCodeTabId === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveCodeTabId(tab.id)}
+                      className={`code-tab-nav-btn ${isActive ? 'active' : ''}`}
+                    >
+                      <Code2 size={13} />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <button
-                className="code-copy-btn"
-                onClick={handleCopyCode}
-                title="Copy Java snippet"
-                aria-label="Copy Java snippet"
-              >
-                {copiedCode ? <Check size={14} className="copied-icon" /> : <Copy size={14} />}
-              </button>
+
+              <div className="code-header-right">
+                <span className="code-tab-filename">{activeCodeTab.filename}</span>
+                <button
+                  className="code-copy-btn"
+                  onClick={handleCopyCode}
+                  title={`Copy ${activeCodeTab.label} snippet`}
+                  aria-label="Copy snippet"
+                >
+                  {copiedCode ? <Check size={14} className="copied-icon" /> : <Copy size={14} />}
+                </button>
+              </div>
             </div>
-            <div className="code-editor-body" tabIndex={0} aria-label="Spring Boot REST Controller code snippet">
+
+            {/* Code Body with Real Line Numbers */}
+            <div className="code-editor-body" tabIndex={0} aria-label={`${activeCodeTab.label} code snippet`}>
               <div className="code-lines-wrap">
-                {codeLines.map((line) => (
-                  <div key={line.num} className="code-line">
-                    <span className="line-number" aria-hidden="true">{line.num}</span>
-                    <span className="line-content">{line.content}</span>
+                {activeCodeTab.code.split('\n').map((line, idx) => (
+                  <div key={idx} className="code-line">
+                    <span className="line-number" aria-hidden="true">{idx + 1}</span>
+                    <span className="line-content">{line || ' '}</span>
                   </div>
                 ))}
               </div>
             </div>
+
+            {/* Status Bar */}
             <div className="code-editor-footer">
-              <span>Spring Boot 3.x REST Controller</span>
-              <span>Java 17 / Jakarta EE</span>
+              <div className="footer-status-left">
+                <span className="status-indicator-dot"></span>
+                <span>{activeCodeTab.badge}</span>
+              </div>
+              <div className="footer-status-right">
+                <span>UTF-8</span>
+                <span>•</span>
+                <span>{activeCodeTab.filename}</span>
+              </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* QUICK PLATFORM DISCOVERY CARDS */}
+      <section className="section platform-discovery-section">
+        <div className="container">
+          <div className="discovery-grid">
+            <Link to="/knowledge" className="discovery-card card">
+              <div className="discovery-icon-box">
+                <BookOpen size={22} />
+              </div>
+              <div className="discovery-content">
+                <h3 className="discovery-title">Technical Knowledge Base</h3>
+                <p className="discovery-desc">
+                  Explore in-depth articles on Java OOP, Spring Boot REST architecture, PostgreSQL query tuning, and microservices.
+                </p>
+                <span className="discovery-link-text">
+                  Browse 6 Articles <ArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
+
+            <Link to="/playground" className="discovery-card card">
+              <div className="discovery-icon-box">
+                <Terminal size={22} />
+              </div>
+              <div className="discovery-content">
+                <h3 className="discovery-title">Interactive Java Playground</h3>
+                <p className="discovery-desc">
+                  Run and test core algorithms, functional Streams pipelines, and OOP design patterns in a safe sandboxed environment.
+                </p>
+                <span className="discovery-link-text">
+                  Launch Code Lab <ArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
+
+            <Link to="/architecture" className="discovery-card card">
+              <div className="discovery-icon-box">
+                <Cpu size={22} />
+              </div>
+              <div className="discovery-content">
+                <h3 className="discovery-title">Interactive Architecture Lab</h3>
+                <p className="discovery-desc">
+                  Interactive system diagrams detailing Spring Cloud API Gateway, Eureka, and PostgreSQL microservices topologies.
+                </p>
+                <span className="discovery-link-text">
+                  Explore Architecture <ArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
+
+            <Link to="/code-bro" className="discovery-card card highlight-codebro">
+              <div className="discovery-icon-box violet-box">
+                <Calculator size={22} />
+              </div>
+              <div className="discovery-content">
+                <h3 className="discovery-title">CODE BRO Freelance Studio</h3>
+                <p className="discovery-desc">
+                  Transparent web development starting at ₹7,999. Use the interactive quotation calculator for custom project estimates.
+                </p>
+                <span className="discovery-link-text violet-text">
+                  Calculate Instant Quote <ArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
           </div>
         </div>
       </section>

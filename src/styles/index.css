@@ -637,3 +637,107 @@ select:focus-visible {
     display: none;
   }
 }
+
+/* ==========================================================================
+   GLOBAL FLOATING QUICK TOOLS TOOLBAR
+   ========================================================================== */
+.global-floating-toolbar {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 990;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.float-action-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.float-action-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.assistant-float-btn {
+  background: linear-gradient(135deg, var(--accent-primary), #8250df);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 16px rgba(130, 80, 223, 0.35);
+}
+
+.assistant-float-btn:hover {
+  box-shadow: 0 8px 24px rgba(130, 80, 223, 0.5);
+}
+
+.terminal-float-btn {
+  background: #0f172a;
+  color: #10b981;
+  border-color: #1e293b;
+}
+
+.terminal-float-btn:hover {
+  border-color: #10b981;
+}
+
+.palette-float-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.top-float-btn {
+  background: var(--bg-card-elevated);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.float-btn-tip {
+  position: absolute;
+  right: 52px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.float-action-btn:hover .float-btn-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(-4px);
+}
+
+@media (max-width: 640px) {
+  .global-floating-toolbar {
+    bottom: 16px;
+    right: 16px;
+    gap: 8px;
+  }
+  .float-action-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .float-btn-tip {
+    display: none;
+  }
+}

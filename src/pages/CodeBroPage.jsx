@@ -17,6 +17,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { codeBroData, personalInfo } from '../data/portfolioData';
+import QuotationCalculator from '../components/QuotationCalculator';
 import SEOHead from '../components/SEOHead';
 import './CodeBroPage.css';
 
@@ -192,6 +193,20 @@ export default function CodeBroPage() {
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      {/* INTERACTIVE QUOTATION CALCULATOR */}
+      <section className="cb-calculator-section">
+        <div className="container">
+          <QuotationCalculator
+            onOpenEnquiry={(quote) =>
+              handleInquirePackage({
+                name: `${quote.websiteType.name} (${quote.effectivePages} pages)`,
+                price: `₹${quote.oneTimeTotal.toLocaleString('en-IN')}`
+              })
+            }
+          />
         </div>
       </section>
 
