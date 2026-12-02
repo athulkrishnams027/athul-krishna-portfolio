@@ -16,6 +16,7 @@ let mountedInstanceCount = 0;
 function VideoBackground({
   src = '/videos/portfolio-background.mp4',
   mobileSrc = null,
+  disableOnMobile = false,
   poster = null,
   overlayOpacity = null,
   className = '',
@@ -92,15 +93,43 @@ function VideoBackground({
     };
   }, []);
 
-  // Determine the active video URL based on viewport
-  // Mobile uses optimized mobileSrc if provided; otherwise static fallback
-  const activeSrc = isMobile ? mobileSrc : src;
+  // Determine the active video URL based on viewport & data-saver preferences
+  // Mobile plays mobileSrc if provided, or falls back to src (unless disableOnMobile or Save-Data is enabled)
+  const saveDataEnabled =
+    typeof navigator !== 'undefined' && Boolean(navigator.connection?.saveData);
+  const activeSrc = isMobile
+    ? (disableOnMobile || saveDataEnabled ? null : (mobileSrc || src))
+    : src;
   const canRenderVideo =
     shouldMountVideo &&
     isPrimaryHolder &&
     !prefersReducedMotion &&
     !hasError &&
     Boolean(activeSrc);
+
+  // Ensure muted + playsInline attributes are set natively on DOM node for strict mobile browsers (iOS Safari / Chrome)
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!canRenderVideo || !videoEl) return;
+
+    videoEl.muted = true;
+    videoEl.defaultMuted = true;
+    videoEl.playsInline = true;
+    videoEl.setAttribute('muted', '');
+    videoEl.setAttribute('playsinline', '');
+
+    const playPromise = videoEl.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          setIsVideoReady(true);
+        })
+        .catch(() => {
+          // Graceful handling if Low Power Mode / browser blocks autoplay
+          setIsVideoReady(false);
+        });
+    }
+  }, [canRenderVideo, activeSrc]);
 
   // Pause video when browser tab is hidden to conserve battery/CPU
   useEffect(() => {
