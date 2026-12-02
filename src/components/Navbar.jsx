@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { personalInfo } from '../data/portfolioData';
+import { handleResumeDownload } from '../utils/downloadResume';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -216,18 +217,22 @@ export default function Navbar() {
 
             {/* Mobile Actions: Resume & Socials */}
             <div className="mobile-nav-footer">
-              <Link
-                to="/resume"
+              <a
+                href={personalInfo.resumePath}
+                download="Athul_Krishna_Resume.pdf"
                 className="btn btn-primary mobile-resume-btn"
-                onClick={closeMenu}
-                title="View Athul Krishna's Resume"
+                onClick={(e) => {
+                  closeMenu();
+                  handleResumeDownload(e, personalInfo.resumePath);
+                }}
+                title="Download Athul Krishna's Resume (PDF)"
               >
                 <FileDown size={18} />
-                <span>View &amp; Print Resume (PDF)</span>
-              </Link>
+                <span>Download Resume (PDF)</span>
+              </a>
 
               <div className="mobile-footer-meta">
-                <span className="mobile-meta-location">{personalInfo.role} • {personalInfo.location}</span>
+                <span className="mobile-meta-location">{personalInfo.title} • {personalInfo.location}</span>
                 <div className="mobile-socials-row">
                   <a
                     href={personalInfo.github}
@@ -239,7 +244,7 @@ export default function Navbar() {
                     <Github size={18} />
                   </a>
                   <a
-                    href={personalInfo.linkedin}
+                    href={personalInfo.linkedIn}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mobile-social-icon"
@@ -336,15 +341,17 @@ export default function Navbar() {
               )}
             </button>
 
-            {/* Online Resume Link */}
-            <Link
-              to="/resume"
+            {/* Direct Resume PDF Download */}
+            <a
+              href={personalInfo.resumePath}
+              download="Athul_Krishna_Resume.pdf"
+              onClick={(e) => handleResumeDownload(e, personalInfo.resumePath)}
               className="btn btn-primary btn-sm nav-resume-btn"
-              title="Athul Krishna's Verified Resume"
+              title="Download Athul Krishna's Verified Resume (PDF)"
             >
               <FileDown size={14} />
               <span className="resume-label">Resume</span>
-            </Link>
+            </a>
           </div>
 
           {/* Mobile Right Controls: Search, Theme Toggle + Hamburger Toggle Button */}

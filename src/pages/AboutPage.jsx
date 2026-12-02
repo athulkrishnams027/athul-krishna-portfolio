@@ -27,6 +27,7 @@ import {
 } from '../data/portfolioData';
 import PageHeader from '../components/PageHeader';
 import SEOHead from '../components/SEOHead';
+import { handleResumeDownload } from '../utils/downloadResume';
 import './AboutPage.css';
 
 export default function AboutPage() {
@@ -68,6 +69,7 @@ export default function AboutPage() {
           <a
             href={personalInfo.resumePath}
             download="Athul_Krishna_Resume.pdf"
+            onClick={(e) => handleResumeDownload(e, personalInfo.resumePath)}
             className="btn btn-primary"
           >
             <FileDown size={16} />

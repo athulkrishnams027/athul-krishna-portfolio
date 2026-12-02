@@ -25,10 +25,11 @@
 
 .navbar-container {
   height: 100%;
+  max-width: 1320px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
 }
 
 /* Brand Logo (Left Column) */
@@ -103,10 +104,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 500;
   color: var(--text-secondary);
-  padding: 6px 13px;
+  padding: 6px 10px;
   border-radius: var(--radius-sm);
   text-decoration: none;
   transition: all var(--transition-fast);

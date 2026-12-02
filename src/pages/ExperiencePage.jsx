@@ -14,6 +14,7 @@ import {
 import { experiences, personalInfo } from '../data/portfolioData';
 import PageHeader from '../components/PageHeader';
 import SEOHead from '../components/SEOHead';
+import { handleResumeDownload } from '../utils/downloadResume';
 import './ExperiencePage.css';
 
 export default function ExperiencePage() {
@@ -36,6 +37,7 @@ export default function ExperiencePage() {
           <a
             href={personalInfo.resumePath}
             download="Athul_Krishna_Resume.pdf"
+            onClick={(e) => handleResumeDownload(e, personalInfo.resumePath)}
             className="btn btn-primary"
           >
             <FileDown size={16} />

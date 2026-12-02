@@ -24,7 +24,9 @@ import {
 } from 'lucide-react';
 import { personalInfo, projects, experiences, skillCategories, homeCodeTabs } from '../data/portfolioData';
 import ProjectCard from '../components/ProjectCard';
+import VideoBackground from '../components/VideoBackground';
 import SEOHead from '../components/SEOHead';
+import { handleResumeDownload } from '../utils/downloadResume';
 import './HomePage.css';
 
 export default function HomePage() {
@@ -58,6 +60,9 @@ export default function HomePage() {
 
   return (
     <div className="home-page">
+      {/* Reusable Futuristic Animated Video Background */}
+      <VideoBackground />
+
       <SEOHead
         title="Athul Krishna | Java Full Stack Developer & Freelancer"
         description="I build scalable backend applications, enterprise microservices, and modern web interfaces using Java 17, Spring Boot, React, and PostgreSQL."
@@ -102,10 +107,16 @@ export default function HomePage() {
                 <ArrowRight size={16} />
               </Link>
 
-              <Link to="/resume" className="btn btn-secondary">
+              <a
+                href={personalInfo.resumePath}
+                download="Athul_Krishna_Resume.pdf"
+                onClick={(e) => handleResumeDownload(e, personalInfo.resumePath)}
+                className="btn btn-secondary"
+                title="Download Athul Krishna's Resume (PDF)"
+              >
                 <FileDown size={16} />
-                <span>Online Resume</span>
-              </Link>
+                <span>Download Resume</span>
+              </a>
 
               <Link to="/contact" className="btn btn-outline hero-contact-btn">
                 <Sparkles size={16} className="sparkle-icon" />
@@ -126,7 +137,7 @@ export default function HomePage() {
                 <Github size={18} />
               </a>
               <a
-                href={personalInfo.linkedin}
+                href={personalInfo.linkedIn}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-icon-link"

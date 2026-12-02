@@ -142,7 +142,7 @@ Visit /code-bro to configure the interactive Quotation Calculator!`
       case 'contact':
         newEntries.push({
           type: 'output',
-          text: `Email:    ${personalInfo.email}\nPhone:    +91 94951 47879\nLinkedIn: ${personalInfo.linkedin}\nWhatsApp: https://wa.me/919495147879`
+          text: `Email:    ${personalInfo.email}\nPhone:    +91 92075 91476\nLinkedIn: ${personalInfo.linkedIn}\nWhatsApp: https://wa.me/919207591476`
         });
         break;
 

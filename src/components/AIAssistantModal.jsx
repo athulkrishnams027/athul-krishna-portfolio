@@ -105,7 +105,7 @@ export default function AIAssistantModal({ isOpen, onClose }) {
     // Contact / Hiring
     if (p.includes('contact') || p.includes('hire') || p.includes('email') || p.includes('phone') || p.includes('whatsapp')) {
       return {
-        text: `You can reach Athul directly through multiple verified channels:\n\n• Email: athulkrishnams027@gmail.com\n• Phone: +91 94951 47879\n• Location: Trivandrum, Kerala, India\n• LinkedIn: linkedin.com/in/athulkrishnams\n• WhatsApp: https://wa.me/919495147879`,
+        text: `You can reach Athul directly through multiple verified channels:\n\n• Email: athulkrishnams027@gmail.com\n• Phone: +91 92075 91476\n• Location: Trivandrum, Kerala, India\n• LinkedIn: linkedin.com/in/athulkrishnams\n• WhatsApp: https://wa.me/919207591476`,
         link: { label: 'Go to Contact Page', to: '/contact' }
       };
     }

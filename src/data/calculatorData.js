@@ -10,7 +10,7 @@
 export const calculatorData = {
   currency: "INR",
   currencySymbol: "₹",
-  whatsappNumber: "+919495147879",
+  whatsappNumber: "+919207591476",
   contactEmail: "athulkrishnams027@gmail.com",
 
   websiteTypes: [
@@ -193,5 +193,5 @@ export function generateWhatsAppQuoteUrl(quote) {
   ].filter(Boolean);
 
   const text = encodeURIComponent(lines.join('\n'));
-  return `https://wa.me/919495147879?text=${text}`;
+  return `https://wa.me/919207591476?text=${text}`;
 }

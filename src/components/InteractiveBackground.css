@@ -30,6 +30,11 @@
   background-color: #0B1220;
 }
 
+/* Allow VideoBackground (z-index: -2) to show beneath InteractiveBackground layers when active */
+body.has-video-background .bme-base-layer {
+  background-color: transparent;
+}
+
 /* 2. Slowly Animated Aurora Gradient Blobs */
 .bme-aurora-layer {
   position: absolute;

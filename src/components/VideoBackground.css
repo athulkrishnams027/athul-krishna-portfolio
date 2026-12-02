@@ -1,0 +1,110 @@
+/* ==========================================================================
+   VIDEO BACKGROUND COMPONENT
+   Layering hierarchy:
+     z-index -2 : VideoBackground (.video-background-root)
+       - 0 : Static CSS fallback (.vb-static-fallback)
+       - 1 : Ambient <video> (.vb-video)
+       - 2 : Theme overlay (.vb-theme-overlay)
+     z-index -1 : InteractiveBackground (.blue-motion-environment)
+     z-index  0 : Main page content & Footer
+     z-index 990+ : Floating toolbar, Navbar, Modals
+   ========================================================================== */
+
+.video-background-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  background-color: var(--bg-primary);
+}
+
+/* 1. Static Tech Fallback (shown on missing video, autoplay block, reduced motion, or mobile without mobileSrc) */
+.vb-static-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+[data-theme="light"] .vb-static-fallback {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(ellipse 65% 55% at 18% 20%, rgba(37, 99, 235, 0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at 82% 28%, rgba(56, 189, 248, 0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 85%, rgba(96, 165, 250, 0.07) 0%, transparent 72%);
+}
+
+[data-theme="dark"] .vb-static-fallback {
+  background-color: #0B1220;
+  background-image:
+    radial-gradient(ellipse 65% 55% at 18% 20%, rgba(37, 99, 235, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at 82% 28%, rgba(56, 189, 248, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 85%, rgba(29, 78, 216, 0.18) 0%, transparent 72%);
+}
+
+/* 2. Background Video Element */
+.vb-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vb-video.is-ready {
+  opacity: 1;
+}
+
+/* Light Mode Video Adaptation: keep bright white canvas while turning glowing blue nodes into crisp cobalt/sky motion */
+[data-theme="light"] .vb-video.is-ready {
+  filter: invert(1) hue-rotate(180deg) brightness(1.06) contrast(0.95) saturate(1.25);
+  opacity: 0.55;
+}
+
+/* 3. Theme-Adaptive Contrast & Atmosphere Overlay */
+.vb-theme-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: background 0.3s ease, opacity 0.3s ease;
+  opacity: var(--vb-overlay-opacity, 1);
+}
+
+/* Light Mode: Preserve crisp white & blue aesthetic and guarantee >10:1 text legibility */
+[data-theme="light"] .vb-theme-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(245, 249, 255, 0.45) 48%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+}
+
+/* Dark Mode: Preserve deep navy atmosphere while keeping glowing cyan/blue trails visible */
+[data-theme="dark"] .vb-theme-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 18, 32, 0.68) 0%,
+    rgba(17, 28, 46, 0.58) 48%,
+    rgba(11, 18, 32, 0.74) 100%
+  );
+}
+
+/* Accessibility: Strict pause/hide for users preferring reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .vb-video {
+    display: none !important;
+  }
+}

@@ -18,6 +18,7 @@ import {
 import { personalInfo, experiences, education, skills, projects } from '../data/portfolioData';
 import PageHeader from '../components/PageHeader';
 import SEOHead from '../components/SEOHead';
+import { handleResumeDownload } from '../utils/downloadResume';
 import './ResumePage.css';
 
 export default function ResumePage() {
@@ -49,6 +50,14 @@ export default function ResumePage() {
             <span>Available for Full-time Roles &amp; Freelance Development</span>
           </div>
           <div className="actions-buttons">
+            <a
+              href={personalInfo.resumePath}
+              download="Athul_Krishna_Resume.pdf"
+              onClick={(e) => handleResumeDownload(e, personalInfo.resumePath)}
+              className="resume-btn download-btn"
+            >
+              <Download size={16} /> Download PDF
+            </a>
             <button onClick={handlePrint} className="resume-btn print-btn">
               <Printer size={16} /> Print / Save as PDF
             </button>
@@ -76,14 +85,14 @@ export default function ResumePage() {
               <a href={`mailto:${personalInfo.email}`} className="contact-link">
                 <Mail size={14} /> {personalInfo.email}
               </a>
-              <a href="tel:+919495147879" className="contact-link">
-                <Phone size={14} /> +91 94951 47879
+              <a href="tel:+919207591476" className="contact-link">
+                <Phone size={14} /> +91 92075 91476
               </a>
               <span className="contact-link static">
                 <MapPin size={14} /> {personalInfo.location}
               </span>
               <a
-                href={personalInfo.linkedin}
+                href={personalInfo.linkedIn}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="contact-link"

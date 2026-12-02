@@ -458,7 +458,11 @@
 
 /* Featured Projects Grid */
 .home-projects-section {
-  background-color: var(--bg-secondary);
+  background-color: rgba(245, 249, 255, 0.78);
+}
+
+[data-theme="dark"] .home-projects-section {
+  background-color: rgba(17, 28, 46, 0.72);
 }
 
 .home-projects-grid {
@@ -528,7 +532,11 @@
 
 /* Career Snapshot Card */
 .home-career-section {
-  background-color: var(--bg-secondary);
+  background-color: rgba(245, 249, 255, 0.78);
+}
+
+[data-theme="dark"] .home-career-section {
+  background-color: rgba(17, 28, 46, 0.72);
 }
 
 .home-career-card {
@@ -595,7 +603,11 @@
 
 /* Code Bro Banner */
 .home-codebro-banner-section {
-  background-color: var(--bg-primary);
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+[data-theme="dark"] .home-codebro-banner-section {
+  background-color: rgba(11, 18, 32, 0.70);
 }
 
 .home-codebro-banner {
