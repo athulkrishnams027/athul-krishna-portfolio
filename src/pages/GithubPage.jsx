@@ -124,11 +124,13 @@ export default function GithubPage() {
           <div className="profile-card-left">
             <div className="profile-avatar-wrap">
               <img
-                src={profile ? profile.avatar_url : personalInfo.profileImage}
+                src={profile ? profile.avatar_url : personalInfo.profileImageWebp}
                 alt="Athul Krishna GitHub Avatar"
                 className="profile-avatar-img"
                 width="84"
                 height="84"
+                loading="lazy"
+                decoding="async"
               />
             </div>
             <div className="profile-identity">

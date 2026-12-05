@@ -7,7 +7,19 @@ export default defineConfig({
   server: {
     port: 3000,
     open: false,
-    host: true
-  }
+    host: true,
+  },
+  build: {
+    target: 'es2020',
+    cssCodeSplit: true,
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          icons: ['lucide-react'],
+        },
+      },
+    },
+  },
 });
-

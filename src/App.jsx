@@ -1,78 +1,108 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ArrowUp, Sparkles, Terminal, Search } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import InteractiveBackground from './components/InteractiveBackground';
-
-// Dedicated Route Pages
 import HomePage from './pages/HomePage';
-import AboutPage from './pages/AboutPage';
-import SkillsPage from './pages/SkillsPage';
-import ExperiencePage from './pages/ExperiencePage';
-import ProjectsPage from './pages/ProjectsPage';
-import ProjectDetailPage from './pages/ProjectDetailPage';
-import ArchitecturePage from './pages/ArchitecturePage';
-import KnowledgePage from './pages/KnowledgePage';
-import PlaygroundPage from './pages/PlaygroundPage';
-import CodeBroPage from './pages/CodeBroPage';
-import ResumePage from './pages/ResumePage';
-import ContactPage from './pages/ContactPage';
-import GithubPage from './pages/GithubPage';
-import NotFoundPage from './pages/NotFoundPage';
 
-// Interactive Global Tools
-import CommandPalette from './components/CommandPalette';
-import DeveloperTerminal from './components/DeveloperTerminal';
-import AIAssistantModal from './components/AIAssistantModal';
+// Lazy-loaded route pages for faster initial bundle delivery
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const SkillsPage = lazy(() => import('./pages/SkillsPage'));
+const ExperiencePage = lazy(() => import('./pages/ExperiencePage'));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
+const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
+const ArchitecturePage = lazy(() => import('./pages/ArchitecturePage'));
+const KnowledgePage = lazy(() => import('./pages/KnowledgePage'));
+const PlaygroundPage = lazy(() => import('./pages/PlaygroundPage'));
+const CodeBroPage = lazy(() => import('./pages/CodeBroPage'));
+const ResumePage = lazy(() => import('./pages/ResumePage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const GithubPage = lazy(() => import('./pages/GithubPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+// Lazy-loaded interactive global modals (loaded only on demand)
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
+const DeveloperTerminal = lazy(() => import('./components/DeveloperTerminal'));
+const AIAssistantModal = lazy(() => import('./components/AIAssistantModal'));
+
+function RouteLoadingFallback() {
+  return (
+    <div className="route-loading-fallback" role="status" aria-live="polite">
+      <span className="route-loading-spinner" aria-hidden="true" />
+      <span>Loading view...</span>
+    </div>
+  );
+}
 
 export default function App() {
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const progressBarRef = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId = null;
+
+    const updateScrollMetrics = () => {
+      rafId = null;
       const totalScroll = window.scrollY || document.documentElement.scrollTop;
       const windowHeight =
         document.documentElement.scrollHeight - document.documentElement.clientHeight;
       const progress = windowHeight > 0 ? (totalScroll / windowHeight) * 100 : 0;
-      setScrollProgress(progress);
 
-      if (totalScroll > 400) {
-        setShowBackToTop(true);
-      } else {
-        setShowBackToTop(false);
+      if (progressBarRef.current) {
+        progressBarRef.current.style.width = `${progress}%`;
+      }
+
+      const shouldShow = totalScroll > 400;
+      setShowBackToTop((prev) => (prev === shouldShow ? prev : shouldShow));
+    };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateScrollMetrics);
       }
     };
 
+    updateScrollMetrics();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
     const onOpenPalette = () => setPaletteOpen(true);
     const onOpenTerm = () => setTerminalOpen(true);
     const onOpenAssist = () => setAssistantOpen(true);
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
 
     window.addEventListener('open-command-palette', onOpenPalette);
     window.addEventListener('open-dev-terminal', onOpenTerm);
     window.addEventListener('open-ai-assistant', onOpenAssist);
+    window.addEventListener('keydown', onKeyDown);
 
     return () => {
       window.removeEventListener('open-command-palette', onOpenPalette);
       window.removeEventListener('open-dev-terminal', onOpenTerm);
       window.removeEventListener('open-ai-assistant', onOpenAssist);
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
 
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: 'smooth',
     });
   };
 
@@ -82,10 +112,11 @@ export default function App() {
         {/* Interactive Live Background */}
         <InteractiveBackground />
 
-        {/* Scroll Progress Bar at very top */}
+        {/* Scroll Progress Bar (rAF-driven without React re-renders) */}
         <div
+          ref={progressBarRef}
           className="scroll-progress-bar"
-          style={{ width: `${scrollProgress}%` }}
+          style={{ width: '0%' }}
           aria-hidden="true"
         />
 
@@ -101,22 +132,24 @@ export default function App() {
 
         {/* Main Routed Content */}
         <main id="main-content">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/skills" element={<SkillsPage />} />
-            <Route path="/experience" element={<ExperiencePage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
-            <Route path="/architecture" element={<ArchitecturePage />} />
-            <Route path="/knowledge" element={<KnowledgePage />} />
-            <Route path="/playground" element={<PlaygroundPage />} />
-            <Route path="/code-bro" element={<CodeBroPage />} />
-            <Route path="/resume" element={<ResumePage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/github" element={<GithubPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/skills" element={<SkillsPage />} />
+              <Route path="/experience" element={<ExperiencePage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
+              <Route path="/architecture" element={<ArchitecturePage />} />
+              <Route path="/knowledge" element={<KnowledgePage />} />
+              <Route path="/playground" element={<PlaygroundPage />} />
+              <Route path="/code-bro" element={<CodeBroPage />} />
+              <Route path="/resume" element={<ResumePage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/github" element={<GithubPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
         </main>
 
         {/* Global Footer */}
@@ -166,23 +199,31 @@ export default function App() {
           )}
         </aside>
 
-        {/* Global Modals */}
-        <CommandPalette
-          isOpen={paletteOpen}
-          onClose={() => setPaletteOpen(false)}
-          onOpenTerminal={() => setTerminalOpen(true)}
-          onOpenAssistant={() => setAssistantOpen(true)}
-        />
+        {/* Global Lazy Modals */}
+        <Suspense fallback={null}>
+          {paletteOpen && (
+            <CommandPalette
+              isOpen={paletteOpen}
+              onClose={() => setPaletteOpen(false)}
+              onOpenTerminal={() => setTerminalOpen(true)}
+              onOpenAssistant={() => setAssistantOpen(true)}
+            />
+          )}
 
-        <DeveloperTerminal
-          isOpen={terminalOpen}
-          onClose={() => setTerminalOpen(false)}
-        />
+          {terminalOpen && (
+            <DeveloperTerminal
+              isOpen={terminalOpen}
+              onClose={() => setTerminalOpen(false)}
+            />
+          )}
 
-        <AIAssistantModal
-          isOpen={assistantOpen}
-          onClose={() => setAssistantOpen(false)}
-        />
+          {assistantOpen && (
+            <AIAssistantModal
+              isOpen={assistantOpen}
+              onClose={() => setAssistantOpen(false)}
+            />
+          )}
+        </Suspense>
       </div>
     </BrowserRouter>
   );

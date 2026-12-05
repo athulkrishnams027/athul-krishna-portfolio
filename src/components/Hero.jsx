@@ -186,12 +186,17 @@ export default function Hero() {
         <div className="hero-portrait-column">
           <div className="hero-portrait-glow"></div>
           <div className="hero-portrait-frame">
-            <img
-              src="/images/athul-profile.png"
-              alt="Athul Krishna - Java Full Stack Developer"
-              className="hero-portrait-image"
-              loading="eager"
-            />
+            <picture>
+              <source srcSet="/images/athul-profile.webp" type="image/webp" />
+              <img
+                src="/images/athul-profile.png"
+                alt="Athul Krishna - Java Full Stack Developer"
+                className="hero-portrait-image"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+              />
+            </picture>
             {/* Status & Skill Overlay Badges */}
             <div className="portrait-badge portrait-badge-top">
               <span className="portrait-pulse-dot"></span>

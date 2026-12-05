@@ -248,6 +248,7 @@ Email: ${formData.email}`;
                   alt="Enterprise infrastructure and cloud server telemetry"
                   className="contact-accent-img"
                   loading="lazy"
+                  decoding="async"
                 />
                 <div className="contact-accent-overlay"></div>
                 <div className="contact-accent-content">
